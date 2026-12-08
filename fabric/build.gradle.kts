@@ -9,7 +9,7 @@ plugins {
 
 val minecraftVersion = project.name
 val isModernLine = !minecraftVersion.startsWith("1.")
-val hasRuntimeJei = !minecraftVersion.startsWith("26.2") && !minecraftVersion.startsWith("26.3")
+val hasRuntimeJei = !minecraftVersion.startsWith("26.2") && !minecraftVersion.startsWith("26.3") && !minecraftVersion.startsWith("26.4")
 val catalog = mcCatalog(minecraftVersion)
 
 fun mcCatalog(minecraftVersion: String): VersionCatalog {

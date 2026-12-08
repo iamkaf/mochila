@@ -20,8 +20,7 @@ import com.iamkaf.mochila.network.ChangeBackpackModePacket;
 import com.iamkaf.mochila.recipe.BackpackColoring;
 import com.iamkaf.mochila.recipe.BackpackUpgrading;
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -59,10 +58,10 @@ public final class MochilaDebugCommands {
                 dispatcher.register(command(CommandCompat.itemArgument(registryAccess))));
     }
 
-    private static LiteralArgumentBuilder<CommandSourceStack> command(ItemArgument item) {
+    private static LiteralArgumentBuilder<CommandSourceStack> command(ArgumentType<ItemInput> item) {
         return Commands.literal("mochila")
                 .then(Commands.literal("debug")
-                        .requires(CommandCompat::isOwner)
+                        .requires(CommandCompat.owners())
                         .then(Commands.literal("sample")
                                 .then(Commands.argument("item", item)
                                         .executes(MochilaDebugCommands::sample)))
@@ -72,7 +71,7 @@ public final class MochilaDebugCommands {
                         .then(Commands.literal("mode").executes(MochilaDebugCommands::mode))
                         .then(Commands.literal("quickstash")
                                 .then(Commands.argument("pos", BlockPosArgument.blockPos())
-                                        .then(Commands.argument("direction", StringArgumentType.word())
+                                        .then(Commands.argument("direction", CommandCompat.word())
                                                 .executes(MochilaDebugCommands::quickstash))))
                         .then(Commands.literal("assert-sample")
                                 .then(Commands.argument("item", item)
@@ -131,8 +130,8 @@ public final class MochilaDebugCommands {
                     return configApplied(context);
                 }))
                 .then(Commands.literal("targets")
-                        .then(Commands.argument("blocks", StringArgumentType.greedyString()).executes(context -> {
-                            String raw = StringArgumentType.getString(context, "blocks").trim();
+                        .then(Commands.argument("blocks", CommandCompat.greedyString()).executes(context -> {
+                            String raw = CommandCompat.getString(context, "blocks").trim();
                             MochilaConfig.QUICKSTASH_TARGETS.set(raw.isEmpty() ? List.of() : List.of(raw.split(",")));
                             return configApplied(context);
                         })));
@@ -144,9 +143,9 @@ public final class MochilaDebugCommands {
     private static void flag(LiteralArgumentBuilder<CommandSourceStack> parent, String name,
             ConfigValue<Boolean> value) {
         parent.then(Commands.literal(name)
-                .then(Commands.argument("value", BoolArgumentType.bool())
+                .then(Commands.argument("value", CommandCompat.bool())
                         .executes(context -> {
-                            value.set(BoolArgumentType.getBool(context, "value"));
+                            value.set(CommandCompat.getBool(context, "value"));
                             return configApplied(context);
                         })));
     }
@@ -206,7 +205,7 @@ public final class MochilaDebugCommands {
             return fail("Main hand item is not a Mochila backpack.");
         }
 
-        Direction direction = Direction.byName(StringArgumentType.getString(context, "direction"));
+        Direction direction = Direction.byName(CommandCompat.getString(context, "direction"));
         if (direction == null) {
             return fail("Invalid direction.");
         }

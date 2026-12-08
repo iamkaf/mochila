@@ -83,7 +83,11 @@ public class BackpackMenu extends ChestMenu {
      */
     private static class OpenBackpackSlot extends Slot {
         OpenBackpackSlot(Slot slot) {
+            //? if >=26.4 {
+            /*super(slot.container, slot.getContainerSlot(), slot.x, slot.y, slot.getSection());
+            *///?} else {
             super(slot.container, slot.getContainerSlot(), slot.x, slot.y);
+            //?}
         }
 
         @Override

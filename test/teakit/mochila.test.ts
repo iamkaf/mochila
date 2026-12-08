@@ -705,7 +705,8 @@ type GuiOrigin = { left: number; top: number; width: number; height: number };
 async function windowOrigin(ctx: Ctx): Promise<GuiOrigin> {
   await ctx.client.openInventory();
   const screen = await ctx.client.waitForScreen(INVENTORY_SCREEN, { timeoutMs: 5_000 });
-  const book = screen.widgets().all().find((widget) => widget.widgetClass.endsWith("ImageButton"));
+  // 26.4 made the recipe book button its own ImageButton subclass.
+  const book = screen.widgets().all().find((widget) => /(ImageButton|RecipeBookToggleButton)$/.test(widget.widgetClass));
   if (!book) throw new Error("The inventory screen has no recipe book button to find its origin by");
   const left = book.x - 104;
   const top = book.y - 61;
