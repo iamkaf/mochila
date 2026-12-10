@@ -70,13 +70,13 @@ async function cleanRoom({ commands, player, world }: Ctx) {
   await commands.run("/effect clear @s");
   await commands.run("/clear @s");
   await commands.run("/kill @e[type=minecraft:item,distance=..32]");
-  await player.teleport({ x: ORIGIN.x + 0.5, y: ORIGIN.y, z: ORIGIN.z + 0.5 });
   await world.clear(ROOM_MIN, ROOM_MAX);
   await world.fill(FLOOR_MIN, FLOOR_MAX, "minecraft:glass");
   await expect(() => world.block({ x: 0, y: ROOM_Y - 1, z: 0 })).toEventuallyEqual(
     expect.objectContaining({ id: "minecraft:glass" }),
     { timeout: "3s" },
   );
+  await player.teleport({ x: ORIGIN.x + 0.5, y: ORIGIN.y, z: ORIGIN.z + 0.5 });
 }
 
 async function buildContainerLine(ctx: Ctx) {
