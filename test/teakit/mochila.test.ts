@@ -577,8 +577,18 @@ async function waitForMainHandMode(ctx: Ctx, id: string, mode: number) {
 }
 
 async function chestHolds(ctx: Ctx, at: BlockPos, item: string): Promise<boolean> {
-  const result = await ctx.commands.run(`/execute if items block ${at.x} ${at.y} ${at.z} container.* ${item}`);
-  return result.success;
+  const command = (await minecraftAtLeast(ctx, "1.20.5"))
+    ? `/execute if items block ${at.x} ${at.y} ${at.z} container.* ${item}`
+    : `/execute if data block ${at.x} ${at.y} ${at.z} Items[{id:"${item}"}]`;
+  return (await ctx.commands.run(command)).success;
+}
+
+async function assertHotbarHolds(ctx: Ctx, slot: number, item: string) {
+  if (await minecraftAtLeast(ctx, "1.20.5")) {
+    await ctx.commands.assert(`/execute if items entity @s hotbar.${slot} ${item}`);
+  } else {
+    await ctx.commands.assert(`/execute if data entity @s Inventory[{Slot:${slot}b,id:"${item}"}]`);
+  }
 }
 
 async function equipFilledBackpack(ctx: Ctx, id = "mochila:leather_backpack", mode = 0) {
@@ -775,6 +785,6 @@ test("a hotbar number key cannot swap a backpack into an open container", async 
   await ctx.client.key(GLFW_KEY_1);
   await waitMs(ctx, 750);
   expect(await chestHolds(ctx, pos(2), "mochila:leather_backpack")).toBe(false);
-  await ctx.commands.assert("/execute if items entity @s hotbar.0 mochila:leather_backpack");
+  await assertHotbarHolds(ctx, 0, "mochila:leather_backpack");
   await closeMenu(ctx);
 });
